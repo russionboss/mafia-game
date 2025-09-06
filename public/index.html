@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Мафия — Онлайн</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">MAFIA<span class="dot">.</span></div>
+      <nav class="menu">
+        <button class="menu-btn" id="menuHome">Главная</button>
+        <button class="menu-btn" id="menuQuick">Quick Play</button>
+        <button class="menu-btn" id="menuCreate" onclick="openCreateModal()">Создать комнату</button>
+        <button class="menu-btn" id="menuPrivate">Создать приватную</button>
+        <button class="menu-btn" id="menuTutorial">Учебник</button>
+        <button class="menu-btn" id="menuSettings">Настройки</button>
+        <button class="menu-btn" id="menuProfile" onclick="openProfile()">Профиль</button>
+        <div class="spacer"></div>
+        <div class="credits small muted">© Мафия Онлайн</div>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="header">
+        <div class="hdr-left">
+          <div class="logo">MAFIA<span class="dot">.</span></div>
+          <div class="header-sub">Онлайн игра • Сессии и голос</div>
+        </div>
+        <div class="hdr-right">
+          <input id="playerName" placeholder="Ваше имя" />
+          <button id="changeNameBtn" class="btn small">Сменить</button>
+          <button id="refreshRooms" class="btn small">Обновить</button>
+          <button id="createRoomBtn" class="btn accent">Создать</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section id="lobby" class="panel">
+          <div class="hero">
+            <h1>Мафия — Онлайн</h1>
+            <p class="muted">Создавайте комнаты, включайте микрофон и играйте с друзьями.</p>
+            <div class="hero-actions">
+              <button id="quickPlayBtn" class="btn accent">Quick Play</button>
+              <button id="openTutorial" class="btn ghost">Как играть</button>
+            </div>
+          </div>
+
+          <h3>Комнаты</h3>
+          <div id="roomsList" class="rooms-list"></div>
+          <div class="hint">Выберите комнату или создайте новую. Приватные комнаты защищены паролем.</div>
+        </section>
+
+        <section id="roomView" class="panel hidden">
+          <div class="room-top">
+            <div>
+              <h2 id="roomTitle">Комната</h2>
+              <div id="roomState" class="badge">Ожидание</div>
+            </div>
+            <div class="room-actions">
+              <button id="startGameBtn" class="btn accent">Начать игру</button>
+              <button id="leaveBtn" class="btn outline">Выйти</button>
+            </div>
+          </div>
+
+          <div class="room-grid">
+            <div class="players-panel card">
+              <h3>Игроки</h3>
+              <div id="playersList" class="players-list"></div>
+              <div id="videoGrid" class="video-grid"></div>
+            </div>
+
+            <div class="center-panel card">
+              <div class="phase-panel">
+                <div id="phaseName" class="phaseName">Фаза</div>
+                <div id="phaseTimer" class="timer">00:00</div>
+              </div>
+
+              <div id="roleInfo" class="role-info card subtle hidden">
+                <div id="yourRole">Роль: —</div>
+                <div id="roleDesc" class="role-desc"></div>
+              </div>
+
+              <div class="actions card">
+                <div id="actionButtons" class="action-buttons"></div>
+              </div>
+
+              <div class="vote-panel card">
+                <h4>Голосование</h4>
+                <div id="voteButtons" class="vote-buttons"></div>
+                <div id="voteStatus" class="small muted"></div>
+              </div>
+
+              <div class="voice-panel card" style="margin-top:12px">
+                <button id="micToggle" class="btn outline">🎤 Вкл/Выкл</button>
+                <button id="camToggle" class="btn outline">📷 Вкл/Выкл</button>
+                <div class="small muted" style="margin-top:8px">Голос/видео через браузер (WebRTC)</div>
+              </div>
+            </div>
+
+            <div class="chat-panel card">
+              <h3>Чат</h3>
+              <div id="chatLog" class="chat-log"></div>
+              <div class="chat-input">
+                <input id="chatInput" placeholder="Написать сообщение..." />
+                <button id="sendChat" class="btn accent">Отправить</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div>Made with ❤️ — Мафия онлайн</div>
+        <div class="muted"></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="modalCreate" class="modal hidden">
+    <div class="modal-card">
+      <h3>Создать комнату</h3>
+      <label>Название: <input id="createRoomName" placeholder="Комната" /></label>
+      <label><input type="checkbox" id="createPrivateToggle" /> Приватная (с паролем)</label>
+      <label id="pwLabel" style="display:none">Пароль: <input id="createRoomPassword" type="password" /></label>
+      <label><input type="checkbox" id="createAdultToggle" /> Только 18+ (контент для взрослых)</label>
+      <div class="modal-actions">
+        <button id="doCreateRoom" class="btn accent">Создать</button>
+        <button id="closeCreate" class="btn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalSettings" class="modal hidden">
+    <div class="modal-card">
+      <h3>Настройки</h3>
+      <label><input type="checkbox" id="optSound" checked /> Звук эффектов</label>
+      <label><input type="checkbox" id="optMusic" /> Фоновая музыка</label>
+      <label style="display:none">Тема:
+        <select id="themeSelect">
+          <option value="dark">Тёмная</option>
+          <option value="light">Светлая</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button id="closeSettings" class="btn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalTutorial" class="modal hidden">
+    <div class="modal-card">
+      <h3>Как играть — кратко</h3>
+      <ol>
+        <li>Игроки получают роли: мафия, мирные, комиссар, доктор, шут и т.д.</li>
+        <li>Ночь — мафия выбирает жертву, комиссар проверяет, доктор лечит.</li>
+        <li>День — обсуждение и голосование; повешенный уходит из игры.</li>
+        <li>Шут (Jester) выигрывает, если его повесили.</li>
+      </ol>
+      <div class="modal-actions"><button id="closeTutorial" class="btn">Понятно</button></div>
+    </div>
+  </div>
+
+  <div id="modalProfile" class="modal hidden">
+    <div class="modal-card">
+      <h3>Профиль</h3>
+      <label>Ник: <input id="profileName" /></label>
+      <label>Аватар: <input type="file" id="avatarUpload" accept="image/*" /></label>
+      <div id="avatarPreview" style="margin:10px 0"></div>
+      <div class="avatar-choices" id="avatarChoices">
+        <button class="avatar-choice">🦊</button>
+        <button class="avatar-choice">🦇</button>
+        <button class="avatar-choice">🦉</button>
+        <button class="avatar-choice">😈</button>
+      </div>
+      <div class="modal-actions">
+        <button id="saveProfile" class="btn accent">Сохранить</button>
+        <button id="closeProfile" class="btn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/client.js"></script>
+</body>
+</html>
+
