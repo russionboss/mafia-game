@@ -12,7 +12,7 @@ const wss = new WebSocket.Server({ server });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT;
 
 // durations (ms) — измените по вкусу
 const NIGHT_DURATION_MS = 30 * 1000;
